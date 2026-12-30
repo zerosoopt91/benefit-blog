@@ -13,7 +13,7 @@ export const SITE_NAME = '알짜생활노트';
  * - Cloudflare Pages 기본 주소를 쓰는 동안: https://benefit-note.pages.dev
  * - 나중에 직접 산 도메인을 연결하면 여기를 바꾸세요. (예: https://example.com)
  */
-export const SITE_URL = 'https://benefit-note.pages.dev';
+export const SITE_URL = 'https://benefit-blog.zerosoopt.workers.dev';
 
 /** 한 줄 소개 — 검색 결과, OG, RSS에 쓰입니다. (100자 안팎 권장) */
 export const SITE_DESCRIPTION =
