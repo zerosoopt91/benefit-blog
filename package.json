@@ -1,0 +1,21 @@
+{
+  "name": "benefit-blog",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "알짜생활노트 — 정부지원금·복지·생활 혜택, 자격·채용, 절약·생활경제 정보 블로그 (Astro 정적 사이트)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "node scripts/check-post.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "@astrojs/rss": "4.0.15",
+    "@astrojs/sitemap": "3.7.0",
+    "astro": "5.18.2"
+  }
+}

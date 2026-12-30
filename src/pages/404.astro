@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CATEGORIES, categoryUrl } from '../config';
+
+const pageTitle = '페이지를 찾을 수 없습니다 (404)';
+---
+
+<BaseLayout title={pageTitle} description="요청하신 페이지를 찾을 수 없습니다." canonicalPath="/404/" noindex>
+  <div class="container">
+    <div class="error-page">
+      <p class="error-page__code" aria-hidden="true">404</p>
+      <h1>페이지를 찾을 수 없습니다</h1>
+      <p style="color: var(--text-soft);">
+        주소가 바뀌었거나 잘못 입력된 것 같습니다. 아래 메뉴에서 원하시는 글을 찾아보세요.
+      </p>
+      <p style="margin-top: 22px;">
+        <a class="btn" href="/">홈으로 가기</a>
+      </p>
+      <ul style="list-style:none; padding:0; margin:26px 0 0; display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
+        {
+          CATEGORIES.map((category) => (
+            <li>
+              <a class="chip" href={categoryUrl(category.slug)}>{category.name}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</BaseLayout>

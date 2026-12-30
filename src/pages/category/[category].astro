@@ -1,0 +1,68 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import CategoryChips from '../../components/CategoryChips.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { getAllPosts, postsByCategory, categoriesWithCount } from '../../lib/posts';
+import { CATEGORIES, SITE_NAME, SITE_URL, type CategorySlug } from '../../config';
+
+export const getStaticPaths: GetStaticPaths = () =>
+  CATEGORIES.map((category) => ({
+    params: { category: category.slug },
+    props: { category },
+  }));
+
+interface Props {
+  category: (typeof CATEGORIES)[number];
+}
+
+const { category } = Astro.props;
+const allPosts = await getAllPosts();
+const posts = postsByCategory(allPosts, category.slug as CategorySlug);
+const cats = categoriesWithCount(allPosts);
+const counts = Object.fromEntries(cats.map((c) => [c.slug, c.count]));
+const pageTitle = category.name;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `${pageTitle} — ${SITE_NAME}`,
+  description: category.description,
+  url: `${SITE_URL}/category/${category.slug}/`,
+  inLanguage: 'ko-KR',
+  isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: `${SITE_URL}/` },
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={`${category.description} ${SITE_NAME}의 ${category.name} 카테고리 글 모음입니다.`}
+  canonicalPath={`/category/${category.slug}/`}
+  jsonLd={jsonLd}
+>
+  <div class="container">
+    <header class="page-head">
+      <h1>{category.name}</h1>
+      <p>{category.description}</p>
+    </header>
+
+    <CategoryChips current={category.slug} counts={counts} totalCount={allPosts.length} />
+
+    <AdSlot label="목록 상단 광고" />
+
+    {
+      posts.length === 0 ? (
+        <p class="empty-state">이 카테고리에는 아직 글이 없습니다. 곧 새 글로 찾아뵙겠습니다.</p>
+      ) : (
+        <ul class="post-list post-list--featured">
+          {posts.map((post) => (
+            <li>
+              <PostCard post={post} />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</BaseLayout>

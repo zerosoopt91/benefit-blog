@@ -1,0 +1,32 @@
+---
+import type { Post } from '../lib/posts';
+import { postUrl, formatDate, isoDate, readingTime, postAuthor } from '../lib/posts';
+import { getCategory } from '../config';
+
+export interface Props {
+  post: Post;
+  featured?: boolean;
+  /** 목록에서 제목 제목(h2/h3) 수준 */
+  headingLevel?: 'h2' | 'h3';
+  showReadingTime?: boolean;
+}
+
+const { post, featured = false, headingLevel = 'h2', showReadingTime = true } = Astro.props;
+const category = getCategory(post.data.category);
+const href = postUrl(post);
+const Heading = headingLevel;
+---
+
+<article class:list={['post-card', { 'post-card--featured': featured }]}>
+  <div class="post-card__meta">
+    <span class="badge">{category?.name ?? post.data.category}</span>
+    <time datetime={isoDate(post.data.publishDate)}>{formatDate(post.data.publishDate)}</time>
+    {showReadingTime && <span aria-hidden="true">·</span>}
+    {showReadingTime && <span>읽는 시간 {readingTime(post)}분</span>}
+  </div>
+  <Heading class="post-card__title">
+    <a href={href}>{post.data.title}</a>
+  </Heading>
+  <p class="post-card__desc">{post.data.description}</p>
+  <p class="post-card__foot">{postAuthor(post)}</p>
+</article>

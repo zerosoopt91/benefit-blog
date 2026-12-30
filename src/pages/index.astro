@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import CategoryChips from '../components/CategoryChips.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { getAllPosts, categoriesWithCount } from '../lib/posts';
+import {
+  SITE_NAME,
+  SITE_URL,
+  SITE_DESCRIPTION,
+  CATEGORIES,
+  categoryUrl,
+} from '../config';
+
+const posts = await getAllPosts();
+const cats = categoriesWithCount(posts);
+const counts = Object.fromEntries(cats.map((c) => [c.slug, c.count]));
+const featured = posts.find((p) => p.data.featured);
+const rest = featured ? posts.filter((p) => p.id !== featured.id) : posts;
+
+const homeTitle = `${SITE_NAME} — 정부지원금·복지·생활 혜택 한눈에`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    description: SITE_DESCRIPTION,
+    inLanguage: 'ko-KR',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    description: SITE_DESCRIPTION,
+  },
+];
+---
+
+<BaseLayout
+  title={homeTitle}
+  description={SITE_DESCRIPTION}
+  canonicalPath="/"
+  isHome
+  jsonLd={jsonLd}
+>
+  <div class="container">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="hero__eyebrow">공식 자료로 확인한 생활 정보</p>
+      <h1 id="hero-title">헛수고 없이 받을 수 있는 혜택과 일정, 공식 자료로 꼼꼼히 정리합니다</h1>
+      <p>
+        정부지원금·복지 제도, 자격증 시험과 채용 일정, 연말정산·금융 일정까지. 신청 전에 꼭
+        확인해야 할 대상·금액·마감일·주의사항을 공공기관 공고와 공식 안내를 기준으로 정리해
+        올립니다.
+      </p>
+    </section>
+
+    <CategoryChips counts={counts} totalCount={posts.length} />
+
+    <section aria-labelledby="cat-title" style="margin-bottom: 44px;">
+      <div class="section-head">
+        <h2 id="cat-title">주제별로 찾아보기</h2>
+      </div>
+      <ul class="cat-grid">
+        {
+          cats.map((category) => (
+            <li>
+              <a class="cat-card" href={categoryUrl(category.slug)}>
+                <span class="cat-card__top">
+                  <span class="cat-card__name">{CATEGORIES.find((c) => c.slug === category.slug)?.name}</span>
+                  <span class="cat-card__count">글 {category.count}편</span>
+                </span>
+                <span class="cat-card__desc">{category.description}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="latest-title">
+      <div class="section-head">
+        <h2 id="latest-title">최신 글</h2>
+        <a class="section-head__more" href="/rss.xml">RSS로 구독하기 →</a>
+      </div>
+
+      {
+        posts.length === 0 ? (
+          <p class="empty-state">아직 발행된 글이 없습니다. 곧 유용한 정보로 찾아뵙겠습니다.</p>
+        ) : (
+          <>
+            {featured && (
+              <div style="margin-bottom: 14px;">
+                <PostCard post={featured} featured />
+              </div>
+            )}
+            <AdSlot label="본문 상단 광고" />
+            <ul class="post-list post-list--featured">
+              {rest.map((post) => (
+                <li>
+                  <PostCard post={post} />
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+    </section>
+  </div>
+</BaseLayout>

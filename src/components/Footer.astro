@@ -1,0 +1,38 @@
+---
+import { SITE_NAME, CONTACT_EMAIL, AUTHOR } from '../config';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div>
+        <p class="site-footer__brand">{SITE_NAME}</p>
+        <p>
+          정부지원금·복지 혜택, 자격증 시험·채용 일정, 절약·생활경제 정보를 공공기관 공고와
+          공식 자료로 확인해 정리하는 생활 정보 블로그입니다.
+        </p>
+      </div>
+      <div>
+        <ul class="site-footer__links">
+          <li><a href="/about/">블로그 소개</a></li>
+          <li><a href="/privacy/">개인정보처리방침</a></li>
+          <li><a href="/contact/">문의</a></li>
+          <li><a href="/rss.xml">RSS</a></li>
+        </ul>
+        <p>
+          문의: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+        </p>
+      </div>
+    </div>
+    <div class="site-footer__legal">
+      <p>
+        이 사이트의 모든 글은 각 기관의 공개된 공고·보도자료·안내문을 바탕으로 {AUTHOR}이 정리한
+        참고 자료입니다. 제도와 일정·금액은 변경될 수 있으므로, 신청·결정 전에 반드시 해당 기관의
+        최신 공식 안내를 확인하세요.
+      </p>
+      <p>© {year} {SITE_NAME}. All rights reserved.</p>
+    </div>
+  </div>
+</footer>

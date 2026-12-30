@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_NAME, SITE_URL, SITE_DESCRIPTION, CONTACT_EMAIL, AUTHOR, CATEGORIES } from '../config';
+
+const pageTitle = '블로그 소개';
+const description = `${SITE_NAME}은 정부지원금·복지 혜택, 자격증 시험·채용 일정, 절약·생활경제 정보를 공식 자료로 확인해 정리하는 생활 정보 블로그입니다.`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `${pageTitle} — ${SITE_NAME}`,
+  url: `${SITE_URL}/about/`,
+  description,
+  inLanguage: 'ko-KR',
+  isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: `${SITE_URL}/` },
+};
+---
+
+<BaseLayout title={pageTitle} description={description} canonicalPath="/about/" jsonLd={jsonLd}>
+  <div class="container">
+    <article class="page">
+      <h1>블로그 소개</h1>
+      <p class="lead">{SITE_DESCRIPTION}</p>
+
+      <h2>{SITE_NAME}은 어떤 곳인가요?</h2>
+      <p>
+        {SITE_NAME}은 정부·지자체의 지원 제도, 자격증 시험과 채용 일정, 세금·카드·금융처럼
+        생활에 바로 닿는 정보를 모아 정리하는 블로그입니다. 검색으로 찾은 정보가 오래되어
+        헷갈리거나, 공고문이 어려워 조건을 놓치기 쉬운 부분을 누구나 읽기 쉬운 말로 풀어 쓰는
+        데 초점을 두고 있습니다.
+      </p>
+
+      <h2>다루는 주제</h2>
+      <ul>
+        {
+          CATEGORIES.map((category) => (
+            <li>
+              <strong>{category.name}</strong> — {category.description}
+            </li>
+          ))
+        }
+      </ul>
+
+      <h2>편집 원칙</h2>
+      <ol>
+        <li>
+          <strong>공식 자료를 우선합니다.</strong> 기관의 공고문·보도자료·공식 누리집에 적힌 내용을
+          기준으로 정리하고, 글마다 근거가 된 자료의 링크를 함께 남깁니다.
+        </li>
+        <li>
+          <strong>확인 시점을 밝힙니다.</strong> 날짜·금액·일정은 확인한 시점의 기준이며, 제도는
+          언제든 바뀔 수 있음을 글마다 안내합니다. 추측이 필요한 부분은 추측임을 분명히 합니다.
+        </li>
+        <li>
+          <strong>광고와 내용을 구분합니다.</strong> 사이트 운영을 위해 Google AdSense 등 광고가
+          게재될 수 있으며, 광고 영역은 본문과 구분해 표시합니다. 광고비를 받고 특정 상품을
+          추천하는 기사에는 그 사실을 글에 밝힙니다.
+        </li>
+        <li>
+          <strong>개인정보를 다루지 않습니다.</strong> 이 블로그는 특정 개인의 사례나 신청 결과를
+          게재하지 않으며, 독자의 개인정보를 요구하지 않습니다.
+        </li>
+      </ol>
+
+      <h2>이용 전에 알아 두세요</h2>
+      <div class="note">
+        <p>
+          {SITE_NAME}의 글은 정보 제공과 이해를 돕기 위한 참고 자료로, 법률·세무·투자·의료 자문이
+          아닙니다. 지원금 신청, 세금 신고, 시험 접수처럼 본인에게 적용되는 결정은 반드시 해당
+          기관의 최신 공식 안내와 담당 부서의 확인을 거쳐 진행하세요.
+        </p>
+      </div>
+
+      <h2>운영·문의</h2>
+      <p>
+        글은 {AUTHOR}이 작성·편집합니다. 기사 내용의 오류 제보, 정보 수정 요청, 제휴·광고 문의는{' '}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> 또는{' '}
+        <a href="/contact/">문의 페이지</a>를 이용해 주세요.
+      </p>
+      <p>
+        개인정보의 처리에 관한 내용은 <a href="/privacy/">개인정보처리방침</a>에서 확인할 수
+        있습니다.
+      </p>
+    </article>
+  </div>
+</BaseLayout>

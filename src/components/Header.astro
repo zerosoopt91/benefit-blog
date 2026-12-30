@@ -1,0 +1,32 @@
+---
+import { SITE_NAME, CATEGORIES, categoryUrl } from '../config';
+
+const path = Astro.url.pathname;
+const navItems = [
+  ...CATEGORIES.map((c) => ({ label: c.name, href: categoryUrl(c.slug), match: categoryUrl(c.slug) })),
+  { label: '소개', href: '/about/', match: '/about/' },
+];
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="/" aria-label={`${SITE_NAME} 홈`}>
+      <span class="brand__mark" aria-hidden="true">알</span>
+      <span class="brand__name">{SITE_NAME}</span>
+      <span class="brand__tagline">공식 자료로 확인하는 생활 정보</span>
+    </a>
+    <nav class="site-nav" aria-label="주요 메뉴">
+      <ul>
+        {
+          navItems.map((item) => (
+            <li>
+              <a href={item.href} aria-current={path.startsWith(item.match) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>

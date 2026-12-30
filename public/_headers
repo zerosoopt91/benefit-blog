@@ -1,0 +1,13 @@
+# Cloudflare Pages 응답 헤더 설정
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# 해시가 붙은 빌드 자산은 오래 캐시합니다.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# HTML은 항상 최신 상태를 확인합니다.
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate

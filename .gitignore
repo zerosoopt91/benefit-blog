@@ -1,0 +1,17 @@
+# 의존성·빌드 결과물
+node_modules/
+dist/
+.astro/
+
+# 로그·환경 변수
+*.log
+npm-debug.log*
+.env
+.env.*
+!.env.example
+
+# 편집기·운영체제
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

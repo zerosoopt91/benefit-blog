@@ -1,0 +1,143 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import {
+  getAllPosts,
+  relatedPosts,
+  postUrl,
+  postAuthor,
+  readingTime,
+  formatDate,
+  isoDate,
+  type Post,
+} from '../../lib/posts';
+import { SITE_NAME, SITE_URL, AUTHOR, getCategory, categoryUrl } from '../../config';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = await getAllPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+};
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const category = getCategory(post.data.category);
+const allPosts = await getAllPosts();
+const related = relatedPosts(allPosts, post, 3);
+const path = postUrl(post);
+const canonical = new URL(path, SITE_URL).href;
+const published = post.data.publishDate;
+const modified = post.data.updatedDate ?? published;
+const author = postAuthor(post);
+const minutes = readingTime(post);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: published.toISOString(),
+  dateModified: modified.toISOString(),
+  inLanguage: 'ko-KR',
+  articleSection: category?.name ?? post.data.category,
+  keywords: post.data.tags.join(', ') || undefined,
+  wordCount: (post.body ?? '').replace(/\s+/g, ' ').trim().split(' ').length,
+  author: { '@type': 'Organization', name: author, url: `${SITE_URL}/about/` },
+  publisher: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_URL}/` },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+  url: canonical,
+  isPartOf: { '@type': 'Blog', name: SITE_NAME, url: `${SITE_URL}/` },
+};
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  canonicalPath={path}
+  type="article"
+  jsonLd={jsonLd}
+  publishedTime={published.toISOString()}
+  modifiedTime={modified.toISOString()}
+  section={category?.name}
+>
+  <div class="container">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="현재 위치">
+        <ol>
+          <li><a href="/">홈</a></li>
+          <li><a href={categoryUrl(post.data.category)}>{category?.name ?? post.data.category}</a></li>
+          <li aria-current="page">{post.data.title}</li>
+        </ol>
+      </nav>
+
+      <header class="article-header">
+        <div class="article-header__meta">
+          <a class="badge" href={categoryUrl(post.data.category)}>{category?.name ?? post.data.category}</a>
+          <time datetime={isoDate(published)}>{formatDate(published)}</time>
+          {post.data.updatedDate && (
+            <span>· 수정 <time datetime={isoDate(post.data.updatedDate)}>{formatDate(post.data.updatedDate)}</time></span>
+          )}
+        </div>
+        <h1>{post.data.title}</h1>
+        <p class="article-header__desc">{post.data.description}</p>
+        <div class="article-meta">
+          <span><strong>{author}</strong></span>
+          <span aria-hidden="true">·</span>
+          <span>읽는 시간 약 {minutes}분</span>
+        </div>
+      </header>
+
+      <AdSlot label="본문 앞 광고" />
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <AdSlot label="본문 뒤 광고" />
+
+      <footer class="article-footer">
+        {
+          post.data.tags.length > 0 && (
+            <ul class="tag-list" aria-label="태그">
+              {post.data.tags.map((tag) => (
+                <li class="tag">#{tag}</li>
+              ))}
+            </ul>
+          )
+        }
+        <p class="disclaimer">
+          이 글은 공공기관 공고·보도자료·공식 안내문 등 공개된 자료를 바탕으로 {AUTHOR}이 정리한
+          참고 자료입니다. 제도와 일정·금액은 바뀔 수 있으므로 신청·결정 전에 반드시 해당 기관의
+          최신 공식 안내를 확인하세요. 글 내용에 오류가 있으면 <a href="/contact/">문의</a>로 알려 주세요.
+        </p>
+      </footer>
+    </article>
+
+    {
+      related.length > 0 && (
+        <section class="related" aria-labelledby="related-title">
+          <h2 id="related-title">{category?.name} 다른 글</h2>
+          <ul class="post-list">
+            {related.map((item) => (
+              <li>
+                <PostCard post={item} headingLevel="h3" />
+              </li>
+            ))}
+          </ul>
+          <p style="margin-top: 18px;">
+            <a href={categoryUrl(post.data.category)}>{category?.name} 전체 글 보기 →</a>
+          </p>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>

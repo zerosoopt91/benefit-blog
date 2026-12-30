@@ -1,0 +1,40 @@
+---
+/**
+ * Google AdSense 광고 자리.
+ * - src/config.ts의 ADSENSE_CLIENT_ID가 비어 있으면 아무것도 출력하지 않습니다.
+ * - 애드센스 승인 후 ID를 넣으면 이 자리가 실제 광고 단위로 바뀝니다.
+ *   (ADSENSE_SLOT_ID가 비어 있으면 자동 광고에 맡기고 이 자리는 출력하지 않습니다.)
+ */
+import { ADSENSE_CLIENT_ID, ADSENSE_SLOT_ID } from '../config';
+
+export interface Props {
+  /** 광고 위치를 구분하는 접근성 라벨 */
+  label?: string;
+  /** 반응형 광고 형태 */
+  format?: 'auto' | 'fluid' | 'rectangle';
+}
+
+const { label = '광고', format = 'auto' } = Astro.props;
+const client = ADSENSE_CLIENT_ID.trim();
+const slot = ADSENSE_SLOT_ID.trim();
+const enabled = Boolean(client && slot);
+---
+
+{
+  enabled && (
+    <aside class="ad-slot" aria-label={label}>
+      <span class="ad-slot__label">AD</span>
+      <ins
+        class="adsbygoogle"
+        style="display:block; width:100%;"
+        data-ad-client={client}
+        data-ad-slot={slot}
+        data-ad-format={format}
+        data-full-width-responsive="true"
+      />
+      <script is:inline>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
+    </aside>
+  )
+}

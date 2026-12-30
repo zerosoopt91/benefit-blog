@@ -1,0 +1,40 @@
+---
+import { CATEGORIES, categoryUrl } from '../config';
+
+export interface Props {
+  /** 현재 선택된 카테고리 slug. 홈(전체)이면 undefined */
+  current?: string;
+  /** 각 카테고리 글 수 (선택) */
+  counts?: Record<string, number>;
+  totalCount?: number;
+}
+
+const { current, counts, totalCount } = Astro.props;
+---
+
+<nav aria-label="카테고리 선택">
+  <ul class="chips">
+    <li>
+      <a class="chip" href="/" aria-current={!current ? 'page' : undefined}>
+        전체
+        {typeof totalCount === 'number' && <span class="chip__count">{totalCount}</span>}
+      </a>
+    </li>
+    {
+      CATEGORIES.map((category) => (
+        <li>
+          <a
+            class="chip"
+            href={categoryUrl(category.slug)}
+            aria-current={current === category.slug ? 'page' : undefined}
+          >
+            {category.name}
+            {counts && typeof counts[category.slug] === 'number' && (
+              <span class="chip__count">{counts[category.slug]}</span>
+            )}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
